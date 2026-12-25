@@ -1,0 +1,36 @@
+name: Formal & Computational Verification
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  lean4-verification:
+    name: Lean 4 Kernel Verification & Axiom Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+
+  cpp-exhaustive-checks:
+    name: C++20 Exhaustive Verification Suite
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and run verify_claims.cpp
+        run: |
+          g++ -O3 -std=c++20 -Wall -Wextra -Werror verify_claims.cpp -o verify_claims
+          ./verify_claims
+
+  latex-build:
+    name: AMS-LaTeX Manuscript Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: WtfJoke/setup-tectonic@v3
+      - name: Compile paper.tex
+        run: tectonic paper.tex

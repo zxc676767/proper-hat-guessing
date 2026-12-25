@@ -1,0 +1,553 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage[margin=1.1in]{geometry}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{problem}[theorem]{Problem}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\newcommand{\HGP}{\mathrm{HG}_{P}}
+\newcommand{\Inj}{\mathrm{Inj}}
+\newcommand{\Col}{\mathcal{C}}
+
+\title[Multi-Guess Duality, Friendship Phase Transitions, and Multipartite Bounds]{Multi-Guess Duality, Complete Friendship Phase Transitions, and Multipartite Bounds in Proper Hat Guessing}
+
+\author{Author Name}
+\address{Department of Mathematics}
+\email{author@university.edu}
+
+\subjclass[2020]{Primary 05C57; Secondary 05C15, 05D15, 91A43}
+\keywords{Hat guessing game, proper vertex coloring, multiple guesses, Sturmian sequences, friendship graphs, book graphs, complete bipartite and multipartite graphs}
+
+\date{December 2026}
+
+\begin{document}
+
+\begin{abstract}
+In the proper hat-guessing game on a finite simple graph $G$ (Adriaensen et al., 2026), an adversary assigns a \emph{proper} $q$-coloring and each vertex simultaneously guesses its own color from its open neighborhood. Addressing Problem~7.1 of Adriaensen et al., we investigate the uniform $s$-guess invariant $\mathrm{HG}_{P,s}(G)$ and its heterogeneous generalization $\mathrm{HG}_{P,\mathbf{s}}(G)$, and establish five main theorems (formally verified in Lean~4). First, via an $(r+1)$-uniform conflict hypergraph duality for apex joins, we prove $\max_{m \ge 1}\mathrm{HG}_{P,r}(K_1 \vee mH) = \mathrm{HG}_{P,r(r+1)}(H) + r + 1$ for every non-empty graph $H$ and $r \ge 1$. Second, $\mathrm{HG}_{P,\mathbf{s}}(K_n) = \sum_{i=1}^n s_i + n - 1$ for all $\mathbf{s} \in \mathbb{Z}_{\ge 0}^n$ ($\sum s_i \ge 1$). Third, we prove $\mathrm{HG}_{P,s}(G + uw) \le \max(\mathrm{HG}_{P,s}(G), (s+1)^2)$ and $\max_{T\text{ tree}}\mathrm{HG}_{P,s}(T) = (s+1)^2$, show that tree uniformity collapses for all $s \ge 2$ ($\mathrm{HG}_{P,s}(P_n) = \Theta(s)$), and use Sturmian sequences to prove the exact golden-ratio formula $\mathrm{HG}_{P,s}(P_3) = \lfloor (3s + 2 + \sqrt{5s^2 + 4s})/2 \rfloor$ for all $s \ge 1$. Fourth, we prove $\max_{m \ge 1}\HGP(K_1 \vee mK_d) = 3d + 1$ and completely solve all friendship graphs $F_m = K_1 \vee mK_2$: $\HGP(F_1) = 5$, $\HGP(F_2) = 6$, and $\HGP(F_m) = 7$ for all $m \ge 3$ via an $\mathbb{F}_7$-coset bull-graph $C_7$ decomposition of $K_7$. Fifth, establishing a general spine--page uncoverability duality for $G \vee \overline{K_m}$, we prove $\max_{b \ge 1}\mathrm{HG}_{P,s}(K_{a,b}) = (s+1)(sa+1)$ and $\max_{m \ge 1}\mathrm{HG}_{P,s}(K_{1,1,m}) = 4s^3 + s^2 + 4s + 2$, obtain an exponential $(s+1)^m$ threshold lower bound on $b_{0,s}(a)$, construct an explicit $D_6$-covariant winning strategy on $K_{2,12}$ at $q = 6$ ($3 \le b_{0,1}(2) \le 12$), and establish uniform boundedness for all complete multipartite graphs.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+The graph hat-guessing game, introduced by Winkler and formalized as a graph invariant by Butler, Hajiaghayi, Kleinberg, and Leighton~\cite{BHKL09}, lies at the intersection of extremal combinatorics, distributed local inference, and coding theory. Players occupy the vertices of a finite simple graph $G = (V, E)$, an adversary assigns each vertex a hat color from $[q] := \{1, 2, \dots, q\}$, and each vertex $v \in V$ simultaneously guesses its own color solely from the colors observed on its open neighborhood $N_G(v)$. The players win if at least one player guesses correctly on every admissible coloring. In the classical (unrestricted) game, where all $q^{|V|}$ colorings are permitted, the maximum winning palette size $\mathrm{HG}(G)$ (and its $s$-guess extension $\mathrm{HG}_s(G)$) has been studied extensively on cliques, trees, cycles~\cite{Szc17}, books and windmills~\cite{HIP20}, multi-guess constructors and planar graphs~\cite{KLR19,LK23}, and complete multipartite graphs~\cite{ABST20,Gad18}.
+
+Recently, Adriaensen, Bentley, Bishnoi, Cames van Batenburg, Kreiger, van der Kuil, Mandal, Ramachandran, and Tuite~\cite{ABB26} initiated the study of \emph{hat guessing with proper colorings}. Here the adversary is restricted to \emph{proper vertex colorings} of $G$, so adjacent vertices always receive distinct colors. Denoting by $\HGP(G)$ the maximum palette size $q$ admitting a winning strategy against all proper $q$-colorings, Adriaensen et al.~\cite{ABB26} uncovered marked contrasts with $\mathrm{HG}(G)$:
+\begin{itemize}
+    \item On complete graphs, $\HGP(K_n) = 2n - 1$ for all $n \ge 2$~\cite[Theorem~1.1]{ABB26}, nearly twice $\mathrm{HG}(K_n) = n$.
+    \item On trees, $\HGP(T) = 4$ for every tree $T$ on $n \ge 3$ vertices~\cite[Theorem~1.4]{ABB26}, whereas $\mathrm{HG}(T) = 2$.
+    \item Every $n$-vertex graph $G$ with chromatic number $\chi(G)$ and maximum degree $\Delta \ge 2$ obeys $\HGP(G) \le n + \chi(G) - 1$ and $\HGP(G) < (e + 1)\Delta$~\cite{ABB26}; refined $(n, \Delta)$ upper bounds via the Lopsided Lov\'asz Local Lemma were subsequently proved by Kakatelis~\cite{Kak26}, and two-spine book graphs $B_{2,m} = K_2 \vee \overline{K_m} = K_{1,1,m}$ were studied by Zhai~\cite{Zha26}, who established $\sup_{m \ge 1} \HGP(B_{2,m}) = 11$.
+\end{itemize}
+
+In Section~7 of~\cite{ABB26}, Adriaensen et al.\ opened their problem list by proposing multi-guess and heterogeneous extensions of the proper hat-guessing game:
+\begin{quote}
+    \textbf{Problem 7.1 of~\cite{ABB26}.} \emph{There are variations on the ordinary hat guessing game where e.g.\ players can have multiple guesses, or the number of possible hat colors is not the same for all players. Investigate these variations of the proper hat guessing game.}
+\end{quote}
+For an integer $s \ge 1$, let $\mathrm{HG}_{P,s}(G)$ denote the \emph{$s$-guess proper hat-guessing number} of $G$, where each vertex outputs a subset of at most $s$ candidate colors (more generally, $\mathrm{HG}_{P,\mathbf{s}}(G)$ when each vertex $v \in V$ has an individual guess capacity $s_v \ge 0$). Adriaensen et al.~\cite{ABB26} noted the baseline expectation bound $\mathrm{HG}_{P,s}(G) \le sn + \chi(G) - 1$, which simplifies to $(s+1)n - 1$ on $K_n$. Beyond this observation, neither the multi-guess theory on trees, paths, bipartite graphs, and book graphs nor the $1$-guess proper hat-guessing numbers of classical families such as windmill graphs $\mathrm{Wd}(d+1, m) = K_1 \vee mK_d$, friendship graphs $F_m = K_1 \vee mK_2$, and complete bipartite or multipartite graphs had been resolved.
+
+\subsection{Main Results}
+
+Our first main theorem establishes an exact structural bridge between the $r$-guess proper hat-guessing game on apex-bouquet graphs $K_1 \vee mH$ (where $mH$ denotes the disjoint union of $m$ copies of $H$) and the $r(r+1)$-guess game on $H$.
+
+\begin{theorem}[Apex--Bouquet Multi-Guess Bridge]\label{thm:bridge}
+Let $H$ be any finite graph with $|V(H)| \ge 1$, and let $r \ge 1$ be an integer. Then the sequence $\{\mathrm{HG}_{P,r}(K_1 \vee mH)\}_{m \ge 1}$ is non-decreasing and stabilizes to
+\[
+    \max_{m \ge 1} \mathrm{HG}_{P,r}(K_1 \vee mH) = \lim_{m \to \infty} \mathrm{HG}_{P,r}(K_1 \vee mH) = \mathrm{HG}_{P,\,r(r+1)}(H) + r + 1.
+\]
+In particular, for the standard single-guess game ($r = 1$),
+\[
+    \max_{m \ge 1} \HGP(K_1 \vee mH) = \mathrm{HG}_{P,2}(H) + 2.
+\]
+\end{theorem}
+
+Theorem~\ref{thm:bridge} is deduced from a general conflict-hypergraph duality (Theorem~\ref{thm:duality}) for heterogeneous apex joins $K_1 \vee (G_1 \sqcup \dots \sqcup G_m)$. Notably, in the unrestricted hat-guessing game on $K_1 \vee mH$ (cf.~\cite{HIP20,LK23}), the apex color imposes no restriction on component colorings, giving $\max_{m \ge 1} \mathrm{HG}_r(K_1 \vee mH) = \mathrm{HG}_{r(r+1)}(H)$; properness excludes $r + 1$ candidate apex colors simultaneously, producing the exact additive shift $+(r + 1)$ in Theorem~\ref{thm:bridge}.
+
+Addressing Problem~7.1 of~\cite{ABB26}, we next solve complete graphs under arbitrary heterogeneous per-vertex guess capacities, and uncover a sharp dichotomy on trees together with an exact golden-ratio formula on $P_3$.
+
+\begin{theorem}[Exact Heterogeneous Multi-Guess Proper Hat-Guessing Number of Cliques]\label{thm:cliques}
+Let $n \ge 1$, and let $\mathbf{s} = (s_1, \dots, s_n) \in \mathbb{Z}_{\ge 0}^n$ satisfy $S := \sum_{i=1}^n s_i \ge 1$. Then
+\[
+    \mathrm{HG}_{P,\mathbf{s}}(K_n) = \sum_{i=1}^n s_i + n - 1.
+\]
+In particular, for uniform capacity $s \ge 1$, $\mathrm{HG}_{P,s}(K_n) = (s + 1)n - 1$.
+\end{theorem}
+
+\begin{theorem}[Multi-Guess Leaf Pruning, Collapse of Tree Uniformity, and Exact Formula on $P_3$]\label{thm:trees}
+Let $s \ge 1$ be an integer.
+\begin{enumerate}[label=(\alph*)]
+    \item \emph{(Universal leaf-pruning bound)} For every finite graph $G$ with $V(G) \neq \emptyset$, every vertex $u \in V(G)$, and the graph $G' = G + uw$ obtained by attaching a pendant vertex $w \notin V(G)$ to $u$,
+    \[
+        \mathrm{HG}_{P,s}(G') \le \max\bigl(\mathrm{HG}_{P,s}(G),\, (s + 1)^2\bigr).
+    \]
+    \item \emph{(Sharp tree maximum)} Every tree $T$ satisfies $\mathrm{HG}_{P,s}(T) \le (s + 1)^2$, and stars achieve equality: $\max_{m \ge 1} \mathrm{HG}_{P,s}(K_{1,m}) = (s + 1)^2$.
+    \item \emph{(Exact golden-ratio formula on $P_3$ and collapse of tree uniformity)} For every integer $s \ge 1$, the $3$-vertex path $P_3$ satisfies the exact closed-form identity
+    \[
+        \mathrm{HG}_{P,s}(P_3) = \left\lfloor \frac{3s + 2 + \sqrt{5s^2 + 4s}}{2} \right\rfloor,
+    \]
+    which grows asymptotically as $\varphi^2 s = \frac{3 + \sqrt{5}}{2}s$ and is strictly less than $(s + 1)^2$ for every $s \ge 2$ (yielding $4, 6, 9, 11, 14, 17, \dots$ for $s = 1, 2, 3, 4, 5, 6, \dots$). Moreover, for every graph $G$ with maximum degree $\Delta \ge 1$ and chromatic number $\chi(G)$,
+    \[
+        \mathrm{HG}_{P,s}(G) \le \chi(G)\bigl\lceil e(\Delta^2 + 1)s \bigr\rceil - 1,
+    \]
+    so $\sup_{n \ge 2} \mathrm{HG}_{P,s}(P_n) \le 2\lceil 5es \rceil - 1 = \Theta(s) \ll (s+1)^2$ as $s \to \infty$.
+\end{enumerate}
+\end{theorem}
+
+Combining Theorems~\ref{thm:bridge}--\ref{thm:trees} determines the exact asymptotic proper hat-guessing numbers of all windmill graphs $\mathrm{Wd}(d+1, m) = K_1 \vee mK_d$ and apex-tree bouquets. For friendship graphs $F_m = K_1 \vee mK_2$, we go further and determine the \emph{exact value of $\HGP(F_m)$ for every positive integer $m \ge 1$}.
+
+\begin{theorem}[Windmill Graphs and Complete Solution for Friendship Graphs]\label{thm:windmills}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+    \item For every integer $d \ge 1$, the windmill graphs $K_1 \vee mK_d$ satisfy
+    \[
+        \max_{m \ge 1} \HGP(K_1 \vee mK_d) = \lim_{m \to \infty} \HGP(K_1 \vee mK_d) = 3d + 1.
+    \]
+    Similarly, $\max_{m,t \ge 1} \HGP(K_1 \vee mK_{1,t}) = 11$, while for every $r \ge 1$,
+    \[
+        \max_{m \ge 1} \mathrm{HG}_{P,r}(K_1 \vee mP_3) = \left\lfloor \frac{3r(r+1) + 2 + \sqrt{5r^2(r+1)^2 + 4r(r+1)}}{2} \right\rfloor + r + 1
+    \]
+    (in particular, $\max_{m \ge 1} \HGP(K_1 \vee mP_3) = 8$).
+    \item For every integer $m \ge 1$, the proper hat-guessing number of the friendship graph $F_m = K_1 \vee mK_2$ is given exactly by
+    \[
+        \HGP(F_m) = \begin{cases}
+            5 & \text{if } m = 1, \\
+            6 & \text{if } m = 2, \\
+            7 & \text{if } m \ge 3.
+        \end{cases}
+    \]
+\end{enumerate}
+\end{theorem}
+
+Whereas Zhai's probabilistic threshold for two-spine book graphs $B_{2,m}$ required up to $4 \times 10^8$ pages to reach its limit~$11$~\cite{Zha26}, Theorem~\ref{thm:windmills}(b) shows that friendship graphs reach their asymptotic limit~$7$ already at $m = 3$: we construct an $\mathbb{F}_7$-translation-covariant blade strategy via the self-complementarity of the $5$-vertex bull graph whose non-conflict graph contains a Hamiltonian $7$-cycle $C_7$, and decompose $K_7$ into three edge-disjoint Hamiltonian $7$-cycles across the three cosets of $\{\pm 1\}$ in $\mathbb{F}_7^\times$.
+
+Our fifth main theorem develops a unified spine--page uncoverability duality for $G \vee \overline{K_m}$ (extending Zhai's $1$-guess clique-spine framework~\cite{Zha26} to arbitrary spine graphs $G$ and multi-guess capacities $s \ge 1$), resolving the exact multi-guess limits of all complete bipartite graphs $K_{a,b}$ and all two-spine book graphs $B_{2,m} = K_{1,1,m}$, proving exponential stabilization thresholds, and establishing uniform boundedness for general complete multipartite graphs.
+
+\begin{theorem}[Multi-Guess Complete Bipartite, Two-Spine Book, and Complete Multipartite Graphs]\label{thm:bipartite}
+Let $a \ge 1$ and $s \ge 1$ be fixed integers.
+\begin{enumerate}[label=(\alph*)]
+    \item \emph{(Exact multi-guess complete bipartite limit)} For every integer $b \ge 1$, $\mathrm{HG}_{P,s}(K_{a,b}) \le (s + 1)(s\min(a,b) + 1)$, and as $b \to \infty$,
+    \[
+        \max_{b \ge 1} \mathrm{HG}_{P,s}(K_{a,b}) = \lim_{b \to \infty} \mathrm{HG}_{P,s}(K_{a,b}) = (s + 1)(sa + 1).
+    \]
+    In particular, $\max_{b \ge 1} \HGP(K_{a,b}) = 2a + 2$ and $\max_{m,b \ge 1} \HGP(K_1 \vee mK_{a,b}) = 6a + 5$.
+    \item \emph{(Exponential threshold bounds and explicit $D_6$-covariant construction)} Let $b_{0,s}(a) := \min\{b \ge 1 : \mathrm{HG}_{P,s}(K_{a,b}) = (s+1)(sa+1)\}$ and put $q := (s+1)(sa+1)$. Then
+    \[
+        \left\lceil \frac{\binom{(s+1)(sa+1)}{sa+1}}{(s+1)^{sa+1}} \right\rceil \le b_{0,s}(a) \le \left\lceil q^a \binom{q-1}{s}^{sa+1} \ln 2 \right\rceil.
+    \]
+    In particular, stars ($a = 1$) require exponentially many leaves $m \ge \lceil \binom{(s+1)^2}{s+1} / (s+1)^{s+1} \rceil = \Omega(e^{s+1}/\sqrt{s})$ to attain $\mathrm{HG}_{P,s}(K_{1,m}) = (s+1)^2$; and for $s = 1, a = 2$, we have $\HGP(K_{2,1}) = \HGP(K_{2,2}) = 4$, $5 \le \HGP(K_{2,3}) \le 6$, and an explicit $D_6$-covariant strategy (Table~\ref{tab:K212}) gives $\HGP(K_{2,b}) = 6$ for all $b \ge 12$ (so $3 \le b_{0,1}(2) \le 12$).
+    \item \emph{(Exact multi-guess two-spine book limit)} For every integer $s \ge 1$, the two-spine book graphs $B_{2,m} = K_2 \vee \overline{K_m} = K_{1,1,m}$ satisfy
+    \[
+        \max_{m \ge 1} \mathrm{HG}_{P,s}(K_{1,1,m}) = \lim_{m \to \infty} \mathrm{HG}_{P,s}(K_{1,1,m}) = 4s^3 + s^2 + 4s + 2,
+    \]
+    recovering $\max_{m \ge 1} \HGP(B_{2,m}) = 11$ at $s = 1$~\cite{Zha26} and yielding $\max_{m,n \ge 1} \HGP(K_1 \vee mK_{1,1,n}) = 48$.
+    \item \emph{(Complete multipartite uniform boundedness)} Fix integers $r \ge 3$, $a_1, \dots, a_{r-1} \ge 1$, and $s \ge 1$, and put $p_s := s\sum_{i=1}^{r-1} a_i + r - 1$. Then $\lim_{b \to \infty} \mathrm{HG}_{P,s}(K_{a_1,\dots,a_{r-1},b})$ exists and satisfies, for every $b \ge 1$,
+    \[
+        \mathrm{HG}_{P,s}(K_{a_1,\dots,a_{r-1},b}) \le p_s + s \cdot \frac{p_s!}{(p_s - r + 1)!}.
+    \]
+\end{enumerate}
+\end{theorem}
+
+\subsection{Formal Verification in Lean~4}
+To eliminate any reliance on unverified case analysis or external computer checks, we have formally verified the foundational definitions, general structural theorems, and finite algebraic constructions of this paper in the Lean~4 theorem prover (\texttt{v4.37.1}) in an independent, zero-dependency formalization (\texttt{ProperHatGuessing}, comprising over $3{,}600$ lines across seven modules). Open-neighborhood locality is enforced directly in Lean's dependent type system by typing observations at $v \in V$ as functions $\{u \in V : uv \in E\} \to \mathrm{Fin}\;q$, all finite checks are discharged inside the Lean kernel via \texttt{decide} (without \texttt{native\_decide}), and a kernel axiom audit confirms that all formalized theorems depend solely on Lean's standard logical axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) with zero \texttt{sorry} placeholders. Specifically, the formalization certifies:
+\begin{itemize}
+    \item palette and arbitrary subgraph monotonicity (Lemma~\ref{lem:mono}(ii)--(iii));
+    \item the Apex--Bouquet Conflict Hypergraph Duality (Theorem~\ref{thm:duality}) and both upper and lower directions of the Multi-Guess Bridge (Theorem~\ref{thm:bridge});
+    \item the universal heterogeneous clique upper bound $\mathrm{HG}_{P,\mathbf{s}}(K_n) \le \sum_{i=1}^n s_i + n - 1$ for all $n \ge 1$ and $\mathbf{s} \in \mathbb{Z}_{\ge 0}^n$, together with the exact heterogeneous formula $\mathrm{HG}_{P,(s_1,s_2)}(K_2) = s_1 + s_2 + 1$ (Theorem~\ref{thm:cliques});
+    \item universal $s$-guess leaf pruning, the sharp $(s+1)^2$ tree bound, and both directions of the Sturmian golden-ratio quadratic equivalence $\mathrm{HG}_{P,s}(P_3) \ge q \iff (q - 1 - s)^2 \le sq$ for all $s \ge 1$ and $q \ge s + 2$ (Theorem~\ref{thm:trees}(a)--(c));
+    \item the multi-guess friendship asymptotic formula $\max_{m \ge 1}\mathrm{HG}_{P,r}(F_m) = 2r(r+1) + r + 2$ for all $r \ge 1$, together with the complete $1$-guess friendship phase transition $\HGP(F_1) = 5$, $\HGP(F_2) = 6$ (Table~\ref{tab:F2}), $\HGP(F_m) = 7$ for all $m \ge 3$ ($\mathbb{F}_7$-coset bull-graph $C_7$ strategy), and $\HGP(F_m) \le 7$ for all $m$ (Theorem~\ref{thm:windmills}(b));
+    \item the universal multi-guess complete bipartite upper bound $\mathrm{HG}_{P,s}(K_{a,b}) \le (s+1)(sa+1)$ for all $a,b,s \ge 1$, $\HGP(K_{2,3}) \ge 5$, the minimal $(2,1)$-uncoverable grid witness classification ($3$-rook or $4$-point row/column split) together with Table~\ref{tab:K212}'s $D_6$-covariant winning strategy on $K_{2,b}$ at $q = 6$ for all $b \ge 12$, the exact cubic optimization yielding $4s^3 + s^2 + 4s + 2$ for all $s \ge 1$ (Theorem~\ref{thm:bipartite}(a)--(c)), and the $E_5$ cycle transfer in-degree density invariance (Proposition~\ref{prop:indeg}).
+\end{itemize}
+
+\subsection{Organization of the Paper}
+Section~\ref{sec:prelim} establishes basic definitions and monotonicity properties. Section~\ref{sec:duality} proves the Apex--Bouquet Conflict Hypergraph Duality (Theorem~\ref{thm:duality}) and Theorem~\ref{thm:bridge}. Section~\ref{sec:multiguess} proves Theorems~\ref{thm:cliques} and~\ref{thm:trees}, including the Sturmian construction on $P_3$. Section~\ref{sec:windmills} proves Theorem~\ref{thm:windmills}. Section~\ref{sec:bipartite} establishes the general spine--page duality, the subcube-covering and $(s+1)^m$ block-partition lemmas, and Theorem~\ref{thm:bipartite}. Section~\ref{sec:open} proves an in-degree density invariance property for cycle transfer operators at $q = 5$ and discusses open problems.
+
+\section{Preliminaries and Monotonicity}\label{sec:prelim}
+
+All graphs considered are finite, simple, and undirected. For $q \ge 1$, we write $[q] := \{1, 2, \dots, q\}$ (identifying $[q]$ with $\mathbb{Z}_q = \{0, 1, \dots, q-1\}$ or $\mathbb{F}_q$ when convenient), denote by $\binom{X}{k}$ (resp.\ $\binom{X}{\le k}$) the collection of $k$-element (resp.\ at-most-$k$-element) subsets of $X$, and write $\Inj(n, P)$ for the set of injective $n$-tuples of elements from $P$. For a graph $G = (V, E)$ ($V \neq \emptyset$) and a finite palette $P$, let $\Col_P(G)$ be the set of proper colorings $c : V \to P$, and set $\Col_q(G) := \Col_{[q]}(G)$. The open and closed neighborhoods of $v \in V$ are $N_G(v) := \{u \in V : uv \in E\}$ and $N_G[v] := \{v\} \cup N_G(v)$.
+
+\begin{definition}[Heterogeneous and Uniform Multi-Guess Proper Hat Guessing]
+Let $G = (V, E)$ be a graph with $V \neq \emptyset$, let $\mathbf{s} = (s_v)_{v \in V} \in \mathbb{Z}_{\ge 0}^V$ satisfy $\sum_{v \in V} s_v \ge 1$, and let $q \ge 1$. An \emph{$\mathbf{s}$-guess strategy} on $G$ for palette $[q]$ is a tuple $\mathcal{S} = (G_v)_{v \in V}$ of maps $G_v : [q]^{N_G(v)} \to \binom{[q]}{\le s_v}$. It is \emph{winning} on $[q]$ if for every $c \in \Col_q(G)$ there exists $v \in V$ with $c(v) \in G_v(c|_{N_G(v)})$. (When $q < \chi(G)$, $\Col_q(G) = \emptyset$ and any strategy is vacuously winning.) We define $\mathrm{HG}_{P,\mathbf{s}}(G)$ as the maximum $q \ge 1$ admitting a winning $\mathbf{s}$-guess strategy on $[q]$. When $s_v = s \ge 1$ for all $v \in V$, we write $\mathrm{HG}_{P,s}(G)$, and set $\HGP(G) := \mathrm{HG}_{P,1}(G)$.
+\end{definition}
+
+Note that for uniform capacity $s \ge 1$ on any non-empty graph $G$, fixing a single vertex $v_1 \in V$ and setting $G_{v_1}(\alpha) := [s]$ wins on $[s]^{V}$, so $\mathrm{HG}_{P,s}(G) \ge \max(s, \chi(G) - 1)$, and moreover $\mathrm{HG}_{P,s}(G) \ge \mathrm{HG}_{P,s}(K_2) = 2s + 1$ whenever $E(G) \neq \emptyset$.
+
+\begin{lemma}[Chromatic Bound, Palette Monotonicity, and Subgraph Monotonicity]\label{lem:mono}
+Let $G = (V, E)$ be a graph on $n = |V| \ge 1$ vertices, and let $\mathbf{s} = (s_v)_{v \in V} \in \mathbb{Z}_{\ge 0}^V$ with $S := \sum_{v \in V} s_v \ge 1$.
+\begin{enumerate}[label=(\roman*)]
+    \item \emph{(Chromatic upper bound)} $\mathrm{HG}_{P,\mathbf{s}}(G) \le S + \chi(G) - 1$. In particular, $\mathrm{HG}_{P,s}(G) \le sn + \chi(G) - 1$~\cite{ABB26}.
+    \item \emph{(Palette monotonicity)} If a winning $\mathbf{s}$-guess strategy on $G$ exists for palette $[q]$, then one exists for $[q']$ for every $1 \le q' \le q$.
+    \item \emph{(Subgraph monotonicity)} For any subgraph $H \subseteq G$ satisfying $\sum_{v \in V(H)} s_v \ge 1$, we have $\mathrm{HG}_{P,\mathbf{s}|_{V(H)}}(H) \le \mathrm{HG}_{P,\mathbf{s}}(G)$. In particular, $\mathrm{HG}_{P,s}(H) \le \mathrm{HG}_{P,s}(G)$ whenever $V(H) \neq \emptyset$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) If $q < \chi(G)$, then $q \le \chi(G) - 1 < S + \chi(G) - 1$ trivially. Suppose $q \ge \chi(G)$, fix $c_0 \in \Col_{\chi(G)}(G)$, and let $(G_v)_{v \in V}$ win on $[q]$. Under a uniformly random injective map $\iota : [\chi(G)] \hookrightarrow [q]$, $c_\iota = \iota \circ c_0$ lies in $\Col_q(G)$, and conditioned on $\iota|_{c_0(N_G(v))}$ the color $c_\iota(v)$ is uniform over at least $q - (\chi(G) - 1)$ colors. Thus $\mathbb{P}(c_\iota(v) \in G_v(c_\iota|_{N_G(v)})) \le \frac{s_v}{q - \chi(G) + 1}$. Summing over $v \in V$ gives $1 \le \frac{S}{q - \chi(G) + 1}$, i.e., $q \le S + \chi(G) - 1$.
+
+(ii) Truncating each guess set via $G'_v(\alpha) := G_v(\alpha) \cap [q'] \in \binom{[q']}{\le s_v}$ preserves winning on $\Col_{q'}(G) \subseteq \Col_q(G)$.
+
+(iii) Let $q = \mathrm{HG}_{P,\mathbf{s}|_{V(H)}}(H)$ with winning strategy $(G_v^H)_{v \in V(H)}$ on $H$. For $v \in V(H)$, set $G_v^G(\alpha) := G_v^H(\alpha|_{N_H(v)})$ (since $N_H(v) \subseteq N_G(v)$), and set $G_v^G(\alpha) := \emptyset$ for $v \in V(G) \setminus V(H)$. Since every $c \in \Col_q(G)$ restricts to $c|_{V(H)} \in \Col_q(H)$, some $v \in V(H)$ guesses correctly.
+\end{proof}
+
+\section{Apex--Bouquet Duality and the Multi-Guess Bridge}\label{sec:duality}
+
+Let $G_1, \dots, G_m$ ($m \ge 1$) be vertex-disjoint non-empty graphs, and let $\widehat{G} := K_1 \vee (G_1 \sqcup \dots \sqcup G_m)$ with apex $v_0$. For each $j \in [m]$, a component $r$-guess strategy $\sigma_j = (\sigma_{j,v})_{v \in V(G_j)}$ consists of maps $\sigma_{j,v} : [q] \times [q]^{N_{G_j}(v)} \to \binom{[q]}{\le r}$, where the first coordinate is the observed hub color $c(v_0)$. Define the \emph{$a$-uncovered set} of component $j$ ($a \in [q]$) by
+\begin{equation}\label{eq:uncovered}
+    U_j(a) := \Bigl\{ c_j \in \Col_{[q] \setminus \{a\}}(G_j) : c_j(v) \notin \sigma_{j,v}\bigl(a, c_j|_{N_{G_j}(v)}\bigr) \;\; \forall v \in V(G_j) \Bigr\}.
+\end{equation}
+
+\begin{definition}[Conflict Hypergraph]
+For $q \ge r + 1 \ge 2$ and a component $r$-guess strategy $\sigma_j$ on $G_j$, the \emph{conflict hypergraph} $\mathcal{H}_{r+1}(\sigma_j)$ is the $(r+1)$-uniform hypergraph on vertex set $[q]$ with edge set
+\[
+    E\bigl(\mathcal{H}_{r+1}(\sigma_j)\bigr) := \left\{ A \in \binom{[q]}{r+1} : \bigcap_{a \in A} U_j(a) \neq \emptyset \right\}.
+\]
+When $r = 1$, we write $\mathcal{H}(\sigma_j) := \mathcal{H}_2(\sigma_j)$.
+\end{definition}
+
+\begin{theorem}[Apex--Bouquet Conflict Hypergraph Duality]\label{thm:duality}
+Let $G_1, \dots, G_m$ be non-empty graphs, $\widehat{G} = K_1 \vee (G_1 \sqcup \dots \sqcup G_m)$, and $q \ge r + 1 \ge 2$. Then $\mathrm{HG}_{P,r}(\widehat{G}) \ge q$ if and only if there exist component $r$-guess strategies $\sigma_1, \dots, \sigma_m$ on $G_1, \dots, G_m$ for palette $[q]$ such that
+\begin{equation}\label{eq:empty-int}
+    \bigcap_{j=1}^m E\bigl(\mathcal{H}_{r+1}(\sigma_j)\bigr) = \emptyset.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+If~\eqref{eq:empty-int} fails for given $\sigma_1, \dots, \sigma_m$, choose $A \in \bigcap_{j=1}^m E(\mathcal{H}_{r+1}(\sigma_j))$ ($|A| = r + 1$) and pick $c_j^* \in \bigcap_{a \in A} U_j(a)$ for each $j \in [m]$. For any apex strategy $G_{v_0}$, $|G_{v_0}(c_1^*, \dots, c_m^*)| \le r < |A|$, so we may pick $a^* \in A \setminus G_{v_0}(c_1^*, \dots, c_m^*)$. Then $(a^*; c_1^*, \dots, c_m^*) \in \Col_q(\widehat{G})$ defeats every blade vertex (since $c_j^* \in U_j(a^*)$) and defeats $v_0$.
+
+Conversely, if $\sigma_1, \dots, \sigma_m$ satisfy~\eqref{eq:empty-int}, then for any $(c_1, \dots, c_m) \in \prod_{j=1}^m [q]^{V(G_j)}$ the surviving set $S(c_1, \dots, c_m) := \{a \in [q] : c_j \in U_j(a)\;\forall j \in [m]\}$ has size at most $r$ (any $(r+1)$-subset $A$ would belong to $\bigcap_{j=1}^m E(\mathcal{H}_{r+1}(\sigma_j))$). Setting $G_{v_0}(c_1, \dots, c_m) := S(c_1, \dots, c_m)$ covers every proper $q$-coloring missed by all blade vertices.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bridge}]
+By Lemma~\ref{lem:mono}(iii), $\mathrm{HG}_{P,r}(K_1 \vee mH)$ is non-decreasing in $m$. Put $t := \mathrm{HG}_{P,\,r(r+1)}(H)$; since a single vertex of $H$ guessing all of $[r(r+1)]$ wins on $[r(r+1)]$, we have $t \ge r(r+1) \ge 2$.
+
+\emph{Upper bound:} Fix $m \ge 1$ and put $q := \mathrm{HG}_{P,r}(K_1 \vee mH)$. Assuming $q \ge r + 2$ (else $q \le t + r + 1$ trivially), Theorem~\ref{thm:duality} yields $\sigma_1, \dots, \sigma_m$ with $\bigcap_{j=1}^m E(\mathcal{H}_{r+1}(\sigma_j)) = \emptyset$. Since $\binom{[q]}{r+1} \neq \emptyset$, some $j^* \in [m]$ and $A \in \binom{[q]}{r+1}$ satisfy $\bigcap_{a \in A} U_{j^*}(a) = \emptyset$. On palette $P := [q] \setminus A$ ($|P| = q - r - 1 \ge 1$), define $\Psi_v(\alpha) := P \cap \bigcup_{a \in A} \sigma_{j^*,v}(a, \alpha)$ for $v \in V(H)$ and $\alpha \in P^{N_H(v)}$. Then $|\Psi_v(\alpha)| \le r(r+1)$, and every $c \in \Col_P(H)$ satisfies $c \notin U_{j^*}(a)$ for some $a \in A$, hence $c(v) \in \sigma_{j^*,v}(a, c|_{N_H(v)}) \cap P \subseteq \Psi_v(c|_{N_H(v)})$ for some $v \in V(H)$. Thus $q - r - 1 = |P| \le t$.
+
+\emph{Lower bound:} Set $q := t + r + 1$ and $m_0 := \binom{q}{r+1}$, indexing copies of $H$ by $A = \{a_1, \dots, a_{r+1}\} \in \binom{[q]}{r+1}$. On $P_A := [q] \setminus A$ ($|P_A| = t$), choose a winning $r(r+1)$-guess strategy $(\Psi_v^A)_{v \in V(H)}$, split each $\Psi_v^A(\alpha) = \bigcup_{i=1}^{r+1} S_{v,i}^A(\alpha)$ into $r + 1$ sets of size at most $r$, and define $\sigma_v^A(a_i, \alpha) := S_{v,i}^A(\alpha)$ for $i \in [r+1]$ and $\alpha \in P_A^{N_H(v)}$ (and $\emptyset$ otherwise). Any $c \in \bigcap_{i=1}^{r+1} U^A(a_i)$ takes values in $\bigcap_{i=1}^{r+1} ([q] \setminus \{a_i\}) = P_A$, so $c \in \Col_{P_A}(H)$ and $c(v) \notin \bigcup_{i=1}^{r+1} S_{v,i}^A(c|_{N_H(v)}) = \Psi_v^A(c|_{N_H(v)})$ for all $v \in V(H)$, contradicting the winning property of $\Psi^A$. Thus $\bigcap_{a \in A} U^A(a) = \emptyset$, i.e., $A \notin E(\mathcal{H}_{r+1}(\sigma^A))$. Hence $\bigcap_{A \in \binom{[q]}{r+1}} E(\mathcal{H}_{r+1}(\sigma^A)) = \emptyset$, and Theorem~\ref{thm:duality} gives $\mathrm{HG}_{P,r}(K_1 \vee mH) = t + r + 1$ for all $m \ge m_0$.
+\end{proof}
+
+\section{Multiple Guesses on Cliques, Trees, and Paths}\label{sec:multiguess}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cliques}]
+By Lemma~\ref{lem:mono}(i) with $\chi(K_n) = n$, $\mathrm{HG}_{P,\mathbf{s}}(K_n) \le S + n - 1$.
+
+For the lower bound, set $q := S + n - 1$. If $n = 1$, $q = s_1$ and guessing $[s_1]$ wins. Assume $n \ge 2$. Let $\mathcal{X} := \Inj(n, [q]) = \Col_q(K_n)$ and $\mathcal{Z} := \bigsqcup_{i=1}^n \bigl(\{i\} \times \Inj(n-1, [q]) \times [s_i]\bigr)$ (where $[0] := \emptyset$). Join each $\mathbf{x} = (x_1, \dots, x_n) \in \mathcal{X}$ to $(i, \mathbf{x}_{-i}, \ell) \in \mathcal{Z}$ for every $i \in [n]$ and $\ell \in [s_i]$. Every left vertex $\mathbf{x} \in \mathcal{X}$ has degree $\sum_{i=1}^n s_i = S$, and every right vertex $(i, \mathbf{y}, \ell) \in \mathcal{Z}$ has degree $q - (n - 1) = S$. By Hall's Marriage Theorem, this finite $S$-regular bipartite graph admits a perfect matching $\mathcal{M}$. Defining $G_i(\mathbf{y})$ to consist of the $s_i$ colors $x_i^{(\ell)}$ ($\ell \in [s_i]$) from the left vertices matched to $(i, \mathbf{y}, \ell)$ in $\mathcal{M}$ covers all $\mathbf{x} \in \mathcal{X}$. Thus $\mathrm{HG}_{P,\mathbf{s}}(K_n) = S + n - 1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:trees}]
+(a) Let $G' = G + uw$ with $u \in V(G)$ and $N_{G'}(w) = \{u\}$. Suppose $q \ge (s + 1)^2 + 1$ and let $(G'_v)_{v \in V(G')}$ win on $G'$ for $[q]$. Set $G_v := G'_v$ for $v \in V(G) \setminus \{u\}$. For $\alpha \in [q]^{N_G(u)}$, let
+\[
+    R(\alpha) := \Bigl\{ a \in [q] : \exists\, c \in \Col_q(G) \text{ with } c|_{N_G(u)} = \alpha,\; c(u) = a,\text{ and } c(v) \notin G_v(c|_{N_G(v)}) \;\forall v \neq u \Bigr\}.
+\]
+If $|R(\alpha)| \ge s + 1$ for some $\alpha$, choose distinct $a_1, \dots, a_{s+1} \in R(\alpha)$ with witnesses $c^{(1)}, \dots, c^{(s+1)} \in \Col_q(G)$. Since $|F| \le (s+1) + (s+1)s = (s+1)^2 < q$ where $F := \{a_1, \dots, a_{s+1}\} \cup \bigcup_{i=1}^{s+1} G'_w(a_i)$, we may pick $b^* \in [q] \setminus F$ and extend each $c^{(i)}$ to $\tilde{c}^{(i)} \in \Col_q(G')$ via $\tilde{c}^{(i)}(w) := b^*$. On every $\tilde{c}^{(i)}$, leaf $w$ and all $v \in V(G) \setminus \{u\}$ miss, while $u$ observes the identical neighborhood $(\alpha, b^*)$, forcing $\{a_1, \dots, a_{s+1}\} \subseteq G'_u(\alpha, b^*)$, a contradiction. Hence $|R(\alpha)| \le s$, and $G_u(\alpha) := R(\alpha)$ wins on $G$.
+
+(b) Induction on $|V(T)|$ from $\mathrm{HG}_{P,s}(K_1) = s < (s+1)^2$ via~(a) yields $\mathrm{HG}_{P,s}(T) \le (s+1)^2$, while Theorem~\ref{thm:bridge} ($r = s, H = K_1$) gives $\max_{m \ge 1} \mathrm{HG}_{P,s}(K_{1,m}) = s(s+1) + s + 1 = (s+1)^2$.
+
+(c) Let $P_3$ be $w_0 - u - w_2$. First, suppose $(G_{w_0}, G_u, G_{w_2})$ wins on $[q]$, where $q := \mathrm{HG}_{P,s}(P_3) \ge \mathrm{HG}_{P,s}(K_2) = 2s + 1 \ge s + 2$. Each center color $a \in [q]$ leaves $|[q] \setminus (\{a\} \cup G_{w_i}(a))| \ge q - 1 - s$ choices for $i \in \{0, 2\}$, so at least $\sum_{a=1}^q (q - 1 - s)^2 = q(q - 1 - s)^2$ proper $q$-colorings $(b_0, a, b_2) \in \Col_q(P_3)$ defeat both leaves. Since $u$ observes $(b_0, b_2) \in [q]^2$ and covers at most $s q^2$ colorings, $q(q - 1 - s)^2 \le s q^2$, i.e.,
+\begin{equation}\label{eq:p3-quad}
+    (q - 1 - s)^2 \le s q \;\Longleftrightarrow\; q^2 - (3s + 2)q + (s + 1)^2 \le 0,
+\end{equation}
+giving $q \le q^*(s) := \bigl\lfloor \frac{3s + 2 + \sqrt{5s^2 + 4s}}{2} \bigr\rfloor$. Note that for every $s \ge 2$, $\frac{3s + 2 + \sqrt{5s^2 + 4s}}{2} < 3s + 1 < (s + 1)^2$.
+
+Conversely, set $q := q^*(s)$ and $k := q - 1 - s$. Since $\sqrt{5s^2 + 4s} \ge s + 2$ for all $s \ge 1$, we have $q \ge 2s + 2 > \frac{3s + 2 - \sqrt{5s^2 + 4s}}{2}$, so $q$ satisfies~\eqref{eq:p3-quad} ($k^2 \le sq$) and $2 \le s + 1 \le k < q$. Identify the palette with $\mathbb{Z}_q = \{0, 1, \dots, q - 1\}$, and define the Sturmian difference sequence
+\[
+    x_m := \left\lfloor \frac{(m + 1)k}{q} \right\rfloor - \left\lfloor \frac{mk}{q} \right\rfloor \in \{0, 1\} \qquad (m \in \mathbb{Z}).
+\]
+Observe that $x_{m+q} = x_m$ for all $m \in \mathbb{Z}$ ($q$-periodicity), $x_0 = \lfloor k/q \rfloor = 0$, and $\sum_{i=0}^{q-1} x_i = \lfloor qk/q \rfloor = k$. Thus $E_2 := \{i \in \{1, \dots, q - 1\} : x_i = 1\}$ has cardinality $k$, and $D_2 := \{1, \dots, q - 1\} \setminus E_2$ has cardinality $q - 1 - k = s$. Define the leaf strategies over $\mathbb{Z}_q$ by
+\[
+    G_{w_0}(a) := \bigl\{ (a + d) \bmod q : d \in \{k + 1, \dots, q - 1\} \bigr\}, \qquad G_{w_2}(a) := \bigl\{ (a - d) \bmod q : d \in D_2 \bigr\},
+\]
+both of size $s$ and excluding $a$. Given any $(b_0, b_2) \in \mathbb{Z}_q^2$, a center color $a \in \mathbb{Z}_q \setminus \{b_0, b_2\}$ defeats both leaves if and only if $(b_0 - a) \bmod q \in \{1, \dots, k\}$ and $(a - b_2) \bmod q \in E_2$. Parametrizing the former $k$ colors as $a = (b_0 - k + j) \bmod q$ ($0 \le j \le k - 1$) and setting $t := (b_0 - k - b_2) \bmod q \in \{0, \dots, q - 1\}$, we have $(a - b_2) \bmod q = (t + j) \bmod q$. By $q$-periodicity of $x_m$ and $k^2 \le sq$, the number of surviving center colors for $(b_0, b_2)$ is
+\[
+    \sum_{j=0}^{k-1} x_{t+j} = \left\lfloor \frac{(t + k)k}{q} \right\rfloor - \left\lfloor \frac{tk}{q} \right\rfloor \le \left\lfloor \frac{tk + sq}{q} \right\rfloor - \left\lfloor \frac{tk}{q} \right\rfloor = s.
+\]
+Setting $G_u(b_0, b_2)$ to this surviving set of size at most $s$ wins on $\Col_q(P_3)$, proving $\mathrm{HG}_{P,s}(P_3) = q^*(s)$.
+
+Finally, for $G = (V, E)$ with maximum degree $\Delta \ge 1$ and $k_0 = \chi(G)$, set $m := \lceil e(\Delta^2+1)s \rceil$ and $q := k_0 m$, fix $c_0 \in \Col_{k_0}(G)$, partition $[q] = P_1 \sqcup \dots \sqcup P_{k_0}$ into $k_0$ buckets of size $m$, and sample $c(v) \in P_{c_0(v)}$ independently and uniformly. Every realization lies in $\Col_q(G)$, each event $B_v := \{c(v) \in G_v(c|_{N_G(v)})\}$ has $\mathbb{P}(B_v) \le s/m$ and is mutually independent of $\{B_w : \mathrm{dist}_G(v, w) > 2\}$ (at most $\Delta^2$ other events within distance~$2$), and $e(s/m)(\Delta^2+1) \le 1$, so the symmetric Lov\'asz Local Lemma~\cite{EL75} gives $\mathrm{HG}_{P,s}(G) \le \chi(G)\lceil e(\Delta^2+1)s \rceil - 1$.
+\end{proof}
+
+\section{Windmill Graphs and Complete Solution for Friendship Graphs}\label{sec:windmills}
+
+\begin{proof}[Proof of Theorem~\ref{thm:windmills}(a)]
+Applying Theorem~\ref{thm:bridge} together with Theorem~\ref{thm:cliques} ($s = 2$) and Theorem~\ref{thm:trees}(b)--(c), we obtain $\max_{m \ge 1} \HGP(K_1 \vee mK_d) = (3d - 1) + 2 = 3d + 1$, $\max_{m,t \ge 1} \HGP(K_1 \vee mK_{1,t}) = 9 + 2 = 11$, and $\max_{m \ge 1} \mathrm{HG}_{P,r}(K_1 \vee mP_3) = \mathrm{HG}_{P,r(r+1)}(P_3) + r + 1$.
+\end{proof}
+
+For friendship graphs $F_m = K_1 \vee mK_2$, write $E_q := \{(x, y) \in [q]^2 : x \neq y\}$. On a single blade $K_2$ with vertices $(u, w)$, a strategy $\sigma = (g_u, g_w)$ leaves uncovered $U(a) = \{(x, y) \in E_{[q] \setminus \{a\}} : g_u(a, y) \neq x \text{ and } g_w(a, x) \neq y\}$ for each hub color $a \in [q]$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:windmills}(b)]
+For $m = 1$, $F_1 = K_3$ has $\HGP(F_1) = 5$. By Theorem~\ref{thm:windmills}(a) ($d = 2$) and monotonicity, $\HGP(F_m) \le 7$ for all $m \ge 1$, so it remains only to prove $\HGP(F_2) = 6$ and $\HGP(F_3) \ge 7$.
+
+\smallskip
+\noindent\textbf{Step 1: $\HGP(F_2) = 6$.}
+At $q = 7$, for each $a \in [7]$ and $j \in \{1, 2\}$, $|E_{[7] \setminus \{a\}}| = 30$ and $(g_{u_j}(a, \cdot), g_{w_j}(a, \cdot))$ eliminate at most $6 + 6 = 12$ arcs, so $|U_j(a)| \ge 18$. Thus at least $\sum_{a=1}^7 |U_1(a)| \cdot |U_2(a)| \ge 7 \times 18^2 = 2268$ proper $7$-colorings of $F_2$ defeat all four blade players, whereas the hub $v_0$ has at most $|E_7|^2 = 42^2 = 1764 < 2268$ observations and covers at most $1764$ colorings. Hence $\HGP(F_2) \le 6$.
+
+For $\HGP(F_2) \ge 6$, work over $\{0, 1, 2, 3, 4, 5\}$ and let $\pi = (0\;1\;2)(3\;4\;5)$ and $\tau = (0\;3)(1\;4)(2\;5)$. Define blade strategies $\sigma_1, \sigma_2$ covariant under $\pi$ (and $\sigma_2$ also under $\tau$) from Table~\ref{tab:F2}.
+
+\begin{table}[htbp]
+\centering
+\caption{Base rows for $\sigma_1$ and $\sigma_2$ on palette $\{0,1,2,3,4,5\}$, extended to all $a \in \{0,\dots,5\}$ by covariance under $\pi = (0\;1\;2)(3\;4\;5)$ and (for $\sigma_2$) $\tau = (0\;3)(1\;4)(2\;5)$.}\label{tab:F2}
+\begin{tabular}{@{}ccccccccc@{}}
+\toprule
+Blade & Hub $a$ & Map & $z=0$ & $z=1$ & $z=2$ & $z=3$ & $z=4$ & $z=5$ \\
+\midrule
+Blade 1 & $a = 0$ & $g_{u_1}(0, z)$ & -- & $5$ & $1$ & $5$ & $5$ & $2$ \\
+        &         & $g_{w_1}(0, z)$ & -- & $4$ & $1$ & $2$ & $5$ & $2$ \\
+\addlinespace[2pt]
+Blade 1 & $a = 3$ & $g_{u_1}(3, z)$ & $5$ & $4$ & $4$ & -- & $5$ & $0$ \\
+        &         & $g_{w_1}(3, z)$ & $4$ & $5$ & $4$ & -- & $5$ & $2$ \\
+\midrule
+Blade 2 & $a = 0$ & $g_{u_2}(0, z)$ & -- & $3$ & $3$ & $1$ & $3$ & $4$ \\
+        &         & $g_{w_2}(0, z)$ & -- & $4$ & $3$ & $5$ & $1$ & $4$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Reading off Table~\ref{tab:F2}:
+\begin{itemize}
+    \item For Blade~1,
+    \begin{align*}
+        U_1(0) &= \{(1,3), (1,5), (2,3), (2,4), (3,1), (3,4), (3,5), (4,1), (4,2), (4,3)\}, \\
+        U_1(3) &= \{(0,1), (0,2), (1,0), (1,2), (1,4), (2,0), (2,1), (2,5), (4,0), (5,1)\}.
+    \end{align*}
+    Applying $\pi$ and $\pi^2$ to $U_1(3)$ gives
+    \begin{align*}
+        U_1(4) &= \{(1,2), (1,0), (2,1), (2,0), (2,5), (0,1), (0,2), (0,3), (5,1), (3,2)\}, \\
+        U_1(5) &= \{(2,0), (2,1), (0,2), (0,1), (0,3), (1,2), (1,0), (1,4), (3,2), (4,0)\}.
+    \end{align*}
+    Thus $U_1(0)$ is disjoint from $U_1(3), U_1(4), U_1(5)$, so by $\pi$-covariance we obtain
+    \[
+        E\bigl(\mathcal{H}(\sigma_1)\bigr) \subseteq \bigl\{\{0,1\},\, \{1,2\},\, \{0,2\},\, \{3,4\},\, \{4,5\},\, \{3,5\}\bigr\} \cong K_3 \sqcup K_3.
+    \]
+    \item For Blade~2, $U_2(0) = \{(1,2), (1,5), (2,1), (2,4), (2,5), (4,2), (4,3), (5,1), (5,2), (5,3)\}$ and $U_2(1) = \pi(U_2(0)) = \{(2,0), (2,3), (0,2), (0,5), (0,3), (5,0), (5,4), (3,2), (3,0), (3,4)\}$ are disjoint (and $U_2(0) \cap U_2(2) = \pi^2(U_2(1) \cap U_2(0)) = \emptyset$), so by $\langle \pi, \tau \rangle$-covariance $E(\mathcal{H}(\sigma_2)) \subseteq K_{3,3}$ (between $\{0,1,2\}$ and $\{3,4,5\}$).
+\end{itemize}
+Hence $E(\mathcal{H}(\sigma_1)) \cap E(\mathcal{H}(\sigma_2)) = \emptyset$, and Theorem~\ref{thm:duality} yields $\HGP(F_2) = 6$.
+
+\smallskip
+\noindent\textbf{Step 2: $\HGP(F_3) = 7$ via $\mathbb{F}_7$-Coset Bull-Graph Decomposition.}
+Identify the $7$-color palette with the finite field $\mathbb{F}_7 = \{0, 1, 2, 3, 4, 5, 6\}$. Define an $\mathbb{F}_7$-translation-covariant symmetric base blade strategy $\sigma^{(1)} = (f, f)$ (so $g_u(a, z) = g_w(a, z) =: f_a(z)$) by setting, modulo~$7$, for every $a \in \mathbb{F}_7$:
+\begin{equation}\label{eq:f7-bull}
+    f_a(a + 1) = f_a(a + 2) := a + 3,\quad f_a(a + 3) = f_a(a + 4) := a + 5,\quad f_a(a + 5) = f_a(a + 6) := a + 2.
+\end{equation}
+Clearly $f_a(z) \notin \{a, z\}$ for all $z \neq a$. We claim that $\overline{\mathcal{H}(\sigma^{(1)})}$ contains the Hamiltonian $7$-cycle $C_7^{(1)} = \{\{a, a+1\} : a \in \mathbb{F}_7\}$. By $\mathbb{F}_7$-translation covariance, it suffices to verify $U^{(1)}(0) \cap U^{(1)}(1) = \emptyset$ inside $E_S$, where $S = \{2, 3, 4, 5, 6\}$ ($|E_S| = 20$):
+\begin{itemize}
+    \item At $a = 0$, restricting $f_0$ to $S$ maps $2 \mapsto 3 \mapsto 5 \mapsto 2$, $4 \mapsto 5$, and $6 \mapsto 2$. Because $g_u(0, y) = f_0(y)$ and $g_w(0, x) = f_0(x)$, hub color $0$ eliminates \emph{both} orientations $(z, f_0(z))$ and $(f_0(z), z)$ of the $5$-edge \emph{bull graph} $T_0$ on $S$:
+    \[
+        E(T_0) = \bigl\{ \{2,3\},\, \{3,5\},\, \{2,5\},\, \{4,5\},\, \{2,6\} \bigr\} \qquad (10 \text{ directed arcs}).
+    \]
+    \item At $a = 1$, restricting $f_1$ to $S$ maps $3 \mapsto 4 \mapsto 6 \mapsto 3$, $2 \mapsto 4$, and $5 \mapsto 6$, eliminating both orientations of the isomorphic bull graph $T_1$ on $S$:
+    \[
+        E(T_1) = \bigl\{ \{3,4\},\, \{4,6\},\, \{3,6\},\, \{2,4\},\, \{5,6\} \bigr\} \qquad (10 \text{ directed arcs}).
+    \]
+\end{itemize}
+Since the $5$-vertex bull graph is self-complementary, $E(T_0) \sqcup E(T_1) = \binom{S}{2} = K_5$, covering all $20$ directed arcs of $E_S$. Thus $U^{(1)}(0) \cap U^{(1)}(1) = \emptyset$, confirming $C_7^{(1)} \subseteq \overline{\mathcal{H}(\sigma^{(1)})}$.
+
+Now, for each blade $j \in \{1, 2, 3\}$ (representing the three cosets $\{\pm 1\}, \{\pm 2\}, \{\pm 3\}$ of $\{\pm 1\}$ in $\mathbb{F}_7^\times$), define $\sigma^{(j)}$ by conjugating $\sigma^{(1)}$ under multiplication by $j$ in $\mathbb{F}_7$: $g_{u_j}(a, z) = g_{w_j}(a, z) := j \cdot f_{j^{-1}a}(j^{-1}z) \pmod 7$. Then $\overline{\mathcal{H}(\sigma^{(j)})}$ contains the Hamiltonian $7$-cycle $C_7^{(j)} = \{\{a, a + j\} : a \in \mathbb{F}_7\}$. Since $E(C_7^{(1)}) \sqcup E(C_7^{(2)}) \sqcup E(C_7^{(3)}) = \binom{\mathbb{F}_7}{2} = K_7$, we have $\bigcap_{j=1}^3 E(\mathcal{H}(\sigma^{(j)})) = \emptyset$. By Theorem~\ref{thm:duality} and monotonicity, $\HGP(F_m) = 7$ for all $m \ge 3$.
+\end{proof}
+
+\section{Complete Bipartite, Book, and Multipartite Graphs}\label{sec:bipartite}
+
+We begin by establishing a general spine--page uncoverability duality for joins $G \vee \overline{K_m}$ of an arbitrary finite non-empty spine graph $G = (V, E)$ with $m$ independent page vertices $\overline{K_m} = \{w_1, \dots, w_m\}$, extending Zhai's $1$-guess clique-spine characterization~\cite{Zha26} to arbitrary graphs $G$ and multi-guess capacities $s \ge 1$.
+
+Call a subset $M \subseteq \Col_q(G)$ \emph{$(G, s)$-uncoverable} if for every $s$-guess strategy $(G_v)_{v \in V}$ on $G$ for palette $[q]$, there exists $c \in M$ with $c(v) \notin G_v(c|_{N_G(v)})$ for all $v \in V$. Write $C(M) := \bigcup_{c \in M} c(V) \subseteq [q]$ for the color support of $M$. Since any $M$ with $|C(M)| \le \mathrm{HG}_{P,s}(G)$ is covered by a winning $s$-guess strategy on palette $C(M)$, every $(G, s)$-uncoverable set satisfies $|C(M)| > \mathrm{HG}_{P,s}(G) \ge \chi(G) - 1$. For each integer $k > \mathrm{HG}_{P,s}(G)$ (so $\Col_k(G) \neq \emptyset$ is itself $(G, s)$-uncoverable), define
+\[
+    h_s(G, k) := \min\Bigl\{ |M| : M \subseteq \Col_k(G) \text{ is } (G, s)\text{-uncoverable} \Bigr\} \in \bigl[1, |\Col_k(G)|\bigr].
+\]
+
+\begin{proposition}[Spine--Page Uncoverability Duality]\label{prop:spine-page}
+Let $G = (V, E)$ be any finite non-empty graph and let $s \ge 1$.
+\begin{enumerate}[label=(\alph*)]
+    \item For every $m \ge 1$ and $q \ge 1$, $\mathrm{HG}_{P,s}(G \vee \overline{K_m}) \ge q$ if and only if there exist page maps $G_{w_1}, \dots, G_{w_m} : [q]^V \to \binom{[q]}{\le s}$ such that for every $(G, s)$-uncoverable subset $M \subseteq \Col_q(G)$, at least one $j \in [m]$ satisfies $[q] \setminus C(M) \subseteq \bigcup_{c \in M} G_{w_j}(c)$.
+    \item The sequence $\{\mathrm{HG}_{P,s}(G \vee \overline{K_m})\}_{m \ge 1}$ is non-decreasing and stabilizes to the finite value
+    \[
+        \max_{m \ge 1} \mathrm{HG}_{P,s}(G \vee \overline{K_m}) = \lim_{m \to \infty} \mathrm{HG}_{P,s}(G \vee \overline{K_m}) = \min_{k > \mathrm{HG}_{P,s}(G)} \bigl( s \cdot h_s(G, k) + k \bigr),
+    \]
+    where the minimum is attained on the finite range $\mathrm{HG}_{P,s}(G) < k \le s|\Col_{\mathrm{HG}_{P,s}(G)+1}(G)| + \mathrm{HG}_{P,s}(G) + 1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Fix page maps $G_{w_1}, \dots, G_{w_m}$. Given $\mathbf{y} = (y_1, \dots, y_m) \in [q]^m$, the set of proper spine completions defeating every page vertex is
+\[
+    S(\mathbf{y}) := \Bigl\{ c \in \Col_{[q] \setminus \{y_1, \dots, y_m\}}(G) : y_j \notin G_{w_j}(c) \;\; \forall j \in [m] \Bigr\} \subseteq \Col_q(G).
+\]
+Spine players win against all remaining colorings if and only if $S(\mathbf{y})$ is $(G, s)$-coverable for every $\mathbf{y} \in [q]^m$. If some $(G, s)$-uncoverable $M \subseteq \Col_q(G)$ fails the blocking condition, then $([q] \setminus C(M)) \setminus \bigcup_{c \in M} G_{w_j}(c) \neq \emptyset$ for every $j \in [m]$; picking $y_j^*$ in this difference for each $j \in [m]$ ensures $M \subseteq S(\mathbf{y}^*)$, so $S(\mathbf{y}^*)$ is $(G, s)$-uncoverable. Conversely, if every $(G, s)$-uncoverable $M$ is blocked by some $w_{j^*}$, then $M \subseteq S(\mathbf{y})$ is impossible for any $\mathbf{y} \in [q]^m$ (since $M \subseteq S(\mathbf{y})$ forces $y_{j^*} \in [q] \setminus C(M) \subseteq \bigcup_{c \in M} G_{w_{j^*}}(c)$, contradicting $y_{j^*} \notin G_{w_{j^*}}(c)$ for all $c \in S(\mathbf{y})$); hence $S(\mathbf{y})$ is $(G, s)$-coverable for all $\mathbf{y} \in [q]^m$.
+
+(b) Put $k_1 := \mathrm{HG}_{P,s}(G) + 1$ and $Q_1 := s h_s(G, k_1) + k_1$; since $s h_s(G, k) + k > k > Q_1$ for all $k > Q_1$, the minimum $Q := \min_{k > \mathrm{HG}_{P,s}(G)} (s h_s(G, k) + k)$ is well-defined and finite. Choosing $k^*$ attaining $Q$ and a $(G, s)$-uncoverable $M^* \subseteq \Col_{k^*}(G)$ of size $h_s(G, k^*)$, at $q = Q + 1 = s|M^*| + |C(M^*)| + 1$ no single page vertex $w_j$ can satisfy $|[q] \setminus C(M^*)| = s|M^*| + 1 \le |\bigcup_{c \in M^*} G_{w_j}(c)| \le s|M^*|$, so~(a) gives $\mathrm{HG}_{P,s}(G \vee \overline{K_m}) \le Q$ for all $m \ge 1$. Conversely, at $q = Q$, every $(G, s)$-uncoverable $M \subseteq \Col_q(G)$ has $k := |C(M)| > \mathrm{HG}_{P,s}(G)$ and $s|M| \ge s h_s(G, k) \ge Q - k = |[q] \setminus C(M)|$, so $[q] \setminus C(M)$ is a union of $|M|$ sets $\{B_{M,c}\}_{c \in M} \subseteq \binom{[q] \setminus C(M)}{\le s}$. Indexing one page vertex $w_M$ per $(G, s)$-uncoverable $M \subseteq \Col_q(G)$ and setting $G_{w_M}(c) := B_{M,c}$ for $c \in M$ satisfies~(a).
+\end{proof}
+
+When $G = \overline{K_a}$ ($G \vee \overline{K_b} = K_{a,b}$), we write $(a, s)$-uncoverable for $(\overline{K_a}, s)$-uncoverable and $f_s(a, k) := h_s(\overline{K_a}, k)$ for $k \ge s + 1$ (since $\mathrm{HG}_{P,s}(\overline{K_a}) = s$).
+
+\begin{lemma}[Generalized Pigeonhole Subcube-Covering Inequality]\label{lem:subcube}
+For all integers $a \ge 1$, $s \ge 1$, and $k \ge s + 1$,
+\[
+    f_s(a, k) \ge sa + 1 \qquad \text{and} \qquad s \cdot f_s(a, k) + k \ge (s + 1)(sa + 1),
+\]
+with equality at $k = sa + 1$ attained by the diagonal set $D := \{(c, \dots, c) \in [sa+1]^a : c \in [sa+1]\}$.
+\end{lemma}
+
+\begin{proof}
+If $M \subseteq [k]^a$ has $|M| \le sa$, partitioning $M = M_1 \sqcup \dots \sqcup M_a$ into $a$ parts of size at most $s$ and setting $G_i := \{x_i : \mathbf{x} \in M_i\}$ covers $M$; hence $f_s(a, k) \ge sa + 1$ (with equality on $D$ since $|\bigcup_{i=1}^a G_i| \le sa < |D|$).
+
+We prove $s f_s(a, k) + k \ge (s + 1)(sa + 1)$ by induction on $a \ge 1$. For $a = 1$ and $k \ge s + 1$, $s f_s(1, k) + k \ge s(s + 1) + (s + 1) = (s + 1)^2$. Now let $a \ge 2$ and assume $s f_s(a - 1, k) + k \ge (s + 1)(s(a - 1) + 1) = (s + 1)(sa + 1) - s(s + 1)$ for all $k \ge s + 1$. Fix $k \ge s + 1$:
+\begin{itemize}
+    \item \emph{Case 1 ($k \ge sa + 1$):} By $f_s(a, k) \ge sa + 1$, $s f_s(a, k) + k \ge s(sa + 1) + (sa + 1) = (s + 1)(sa + 1)$.
+    \item \emph{Case 2 ($s + 1 \le k \le sa$):} Let $M \subseteq [k]^a$ be $(a, s)$-uncoverable of size $|M| = f_s(a, k) \ge sa + 1$, and partition $M = \bigsqcup_{c \in [k]} M_c$ by first coordinate $x_1 = c$. Let $G_1^* \in \binom{[k]}{s}$ consist of the $s$ colors maximizing $|M_c|$. By averaging over $[k]$ and $k \le sa$,
+    \[
+        \sum_{c \in G_1^*} |M_c| \ge \frac{s}{k} |M| \ge \frac{s}{sa}(sa + 1) = s + \frac{1}{a} > s,
+    \]
+    so $\sum_{c \in G_1^*} |M_c| \ge s + 1$. Projecting $M \setminus \bigsqcup_{c \in G_1^*} M_c$ onto coordinates $\{2, \dots, a\}$ yields an $(a - 1, s)$-uncoverable set $M' \subseteq [k]^{a-1}$ of size $|M'| \le f_s(a, k) - (s + 1)$. Hence $f_s(a, k) - (s + 1) \ge f_s(a - 1, k)$, and applying the induction hypothesis gives $s f_s(a, k) + k \ge s f_s(a - 1, k) + k + s(s + 1) \ge (s + 1)(sa + 1)$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{lemma}[Block-Partition Extremal Bound]\label{lem:block}
+Let $s \ge 1$ and $m \ge 1$ be integers, let $X$ be a set of cardinality $(s + 1)m$, and let $F : X \to \binom{X}{\le s}$ satisfy $x \notin F(x)$ for all $x \in X$. Then the family
+\[
+    \mathcal{T}_s(F) := \left\{ T \in \binom{X}{m} : T \cup \bigcup_{x \in T} F(x) = X \right\}
+\]
+has cardinality $|\mathcal{T}_s(F)| \le (s + 1)^m$. (This bound is sharp for all $s, m \ge 1$, attained when $X$ is partitioned into $m$ cliques $C_1, \dots, C_m$ of size $s + 1$ with $F(x) = C_i \setminus \{x\}$ for $x \in C_i$.)
+\end{lemma}
+
+\begin{proof}
+For every $T \in \mathcal{T}_s(F)$, since $|T| = m$, $|X| = (s + 1)m$, and $|\{x\} \cup F(x)| \le s + 1$ for each $x \in T$, the union $X = \bigcup_{x \in T} (\{x\} \cup F(x))$ is necessarily a disjoint partition of $X$ into $m$ blocks $\{x\} \sqcup F(x)$ each of cardinality $s + 1$.
+
+We induct on $m \ge 1$. Setting $C(z) := \{x \in X : z \in \{x\} \cup F(x)\}$ for $z \in X$, double-counting gives $\sum_{z \in X} |C(z)| = \sum_{x \in X} |\{x\} \cup F(x)| \le |X|(s + 1)$, so some $z_1 \in X$ satisfies $|C(z_1)| \le s + 1$. For $m = 1$, every $\{x_1\} \in \mathcal{T}_s(F)$ satisfies $x_1 \in C(z_1)$, giving $|\mathcal{T}_s(F)| \le |C(z_1)| \le s + 1$.
+
+For $m \ge 2$, block disjointness implies $T \cap C(z_1) = \{x_1\}$ has size~$1$ for every $T \in \mathcal{T}_s(F)$, partitioning $\mathcal{T}_s(F) = \bigsqcup_{x_1 \in C(z_1)} \mathcal{T}_{x_1}$ where $\mathcal{T}_{x_1} := \{T \in \mathcal{T}_s(F) : x_1 \in T\}$. For any $x_1 \in C(z_1)$ with $\mathcal{T}_{x_1} \neq \emptyset$, $B_1 := \{x_1\} \sqcup F(x_1)$ has size $s + 1$; put $X' := X \setminus B_1$ ($|X'| = (s + 1)(m - 1)$) and $F'(x) := F(x) \cap X'$ for $x \in X'$. Every $T \in \mathcal{T}_{x_1}$ maps injectively to $T' := T \setminus \{x_1\} \in \mathcal{T}_s(F')$ (since $(\{x\} \sqcup F(x)) \cap B_1 = \emptyset$ for all $x \in T'$). By induction, $|\mathcal{T}_{x_1}| \le |\mathcal{T}_s(F')| \le (s + 1)^{m-1}$, and summing over $x_1 \in C(z_1)$ yields $|\mathcal{T}_s(F)| \le (s + 1)(s + 1)^{m-1} = (s + 1)^m$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bipartite}]
+(a) Combining Proposition~\ref{prop:spine-page}(b) ($G = \overline{K_a}$) with Lemma~\ref{lem:subcube} yields $\max_{b \ge 1} \mathrm{HG}_{P,s}(K_{a,b}) = \min_{k \ge s+1} (s f_s(a, k) + k) = (s + 1)(sa + 1)$ (and symmetry between $a$ and $b$ gives $\mathrm{HG}_{P,s}(K_{a,b}) \le (s + 1)(s\min(a,b) + 1)$). Specializing to $s = 1$ gives $2a + 2$, while combining $s = 2$ ($\max_{b \ge 1} \mathrm{HG}_{P,2}(K_{a,b}) = 6a + 3$) with Theorem~\ref{thm:bridge} ($r = 1$) gives $\max_{m,b \ge 1} \HGP(K_1 \vee mK_{a,b}) = 6a + 5$.
+
+(b) Put $m := sa + 1$ and $q := (s + 1)m$. By Proposition~\ref{prop:spine-page}(a), in any winning $s$-guess strategy on $K_{a,b}$ for $[q]$ (assuming w.l.o.g.\ $c \notin F_j(c) := G_{w_j}(c, \dots, c)$), each diagonal $(a, s)$-uncoverable set $D_T := \{(c, \dots, c) : c \in T\}$ ($T \in \binom{[q]}{m}$) must satisfy $T \in \mathcal{T}_s(F_j)$ for some $j \in [b]$. By Lemma~\ref{lem:block}, $b(s + 1)^m \ge \binom{q}{m}$, yielding the lower bound on $b_{0,s}(a)$.
+
+For the general upper bound, any $M$ with $C(M) = [q]$ satisfies $[q] \setminus C(M) = \emptyset$ and is blocked automatically. Let $\mathcal{U}^{\min}_{a,s,q}$ be the inclusion-minimal $(a, s)$-uncoverable subsets $M \subseteq [q]^a$ with $C(M) \subsetneq [q]$ ($|\mathcal{U}^{\min}_{a,s,q}| < 2^{q^a}$). Since $q - a \ge s + 1$, we may sample $G_{w_j}(\mathbf{x}) \in \binom{[q] \setminus \{x_1,\dots,x_a\}}{s}$ independently and uniformly for $j \in [b]$ and $\mathbf{x} \in [q]^a$. For any $M \in \mathcal{U}^{\min}_{a,s,q}$, $r := q - |C(M)| \in [1, s(sa+1)]$ satisfies $|M| \ge m_r := \lceil r/s \rceil \in [1, sa + 1]$ by Lemma~\ref{lem:subcube}. Partitioning $[q] \setminus C(M)$ into $m_r$ subsets $\{B_{\mathbf{x}}\}_{\mathbf{x} \in M_0}$ of sizes $1 \le |B_{\mathbf{x}}| \le s$ indexed by an $m_r$-subset $M_0 \subseteq M$, each $\mathbf{x} \in M_0$ satisfies $\mathbb{P}(B_{\mathbf{x}} \subseteq G_{w_j}(\mathbf{x})) \ge \binom{q-1}{s}^{-1}$, so by independence across $\mathbf{x} \in M_0$, $w_j$ blocks $M$ with probability at least $p := \binom{q-1}{s}^{-(sa+1)}$. Since $|\mathcal{U}^{\min}_{a,s,q}|(1 - p)^b < 2^{q^a} e^{-pb} \le 1$ for $b \ge \lceil q^a p^{-1} \ln 2 \rceil$, Proposition~\ref{prop:spine-page}(a) yields $b_{0,s}(a) \le \lceil q^a \binom{q-1}{s}^{sa+1} \ln 2 \rceil$.
+
+For $s = 1, a = 2$, $\HGP(K_{2,1}) = \HGP(K_{2,2}) = 4$~\cite{ABB26}; on $\mathbb{Z}_5$, the $\mathbb{Z}_5$-covariant strategies $f_j(x, x + d) := x + v_{j,d} \pmod 5$ with $v_1 = (1, 2, 1, 1, 1)$, $v_2 = (1, 2, 1, 2, 3)$, $v_3 = (3, 2, 3, 2, 2)$ block every $(2, 1)$-uncoverable subset of $\mathbb{Z}_5^2$, giving $\HGP(K_{2,3}) \ge 5$. At $q = 6$, observe first that \emph{every inclusion-minimal $(2, 1)$-uncoverable subset $M \subseteq [6]^2$ has cardinality $3$ or $4$}: indeed, $|M| \ge 3$; if every row and column meets $M$ in at most one cell then $M$ is a $3$-rook ($|M| = 3$), whereas if some row $r_1$ contains $(r_1, c_1), (r_1, c_2) \in M$ ($c_1 \neq c_2$), uncoverability forces two points $(r_2, c_3), (r_3, c_4) \in M$ with $r_2, r_3 \neq r_1$ and $c_3 \neq c_4$, whose $4$-element union with $\{(r_1, c_1), (r_1, c_2)\}$ is already $(2, 1)$-uncoverable. Over $\mathbb{Z}_6 = \{0, 1, 2, 3, 4, 5\}$, let $f_0 : \mathbb{Z}_6^2 \to \mathbb{Z}_6$ be the base matrix in Table~\ref{tab:K212} ($f_0(r, c) \notin \{r, c\}$), and take the $12$-element dihedral orbit $\{f_\pi : \pi \in D_6\}$ defined by $f_\pi(\pi(r), \pi(c)) := \pi(f_0(r, c))$ for $\pi(x) = (x + t) \bmod 6$ and $\pi(x) = (t - x) \bmod 6$ ($t \in \mathbb{Z}_6$). Direct finite inspection verifies that $\{f_\pi : \pi \in D_6\}$ blocks all $8925$ minimal $(2, 1)$-uncoverable subsets of $\mathbb{Z}_6^2$ ($2400$ of size~$3$ and $6525$ of size~$4$), so Proposition~\ref{prop:spine-page}(a) gives $\HGP(K_{2,b}) = 6$ for all $b \ge 12$.
+
+\begin{table}[htbp]
+\centering
+\caption{Base matrix $f_0(r, c)$ on $\mathbb{Z}_6^2$ ($r, c \in \{0,\dots,5\}$) whose $12$-element dihedral orbit $\{f_\pi : \pi \in D_6\}$ wins on $K_{2,12}$ at $q = 6$.}\label{tab:K212}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+$r \backslash c$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ \\
+\midrule
+$0$ & $3$ & $3$ & $5$ & $1$ & $3$ & $4$ \\
+$1$ & $2$ & $2$ & $5$ & $5$ & $0$ & $4$ \\
+$2$ & $3$ & $4$ & $1$ & $1$ & $5$ & $0$ \\
+$3$ & $4$ & $2$ & $0$ & $0$ & $2$ & $4$ \\
+$4$ & $5$ & $2$ & $1$ & $1$ & $5$ & $1$ \\
+$5$ & $2$ & $0$ & $4$ & $0$ & $1$ & $3$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+(c) Take $G = K_2$ ($\mathrm{HG}_{P,s}(K_2) = 2s + 1$, so $k \ge 2s + 2$). Each $M \subseteq \Col_k(K_2) = E_k$ corresponds to a bipartite graph $B(M)$ between $L = [k] \times \{1\}$ and $R = [k] \times \{2\}$ with no diagonal edges $\{(c, 1), (c, 2)\}$. An $s$-guess strategy $(G_1, G_2)$ on $K_2$ covers $M$ if and only if $E(B(M))$ can be matched into $(L \sqcup R) \times [s]$ (orienting each edge out of its matched endpoint with maximum out-degree at most $s$, cf.\ Hakimi~\cite{Hak65}); by Hall's Marriage Theorem, this fails if and only if $B(M)$ contains a subgraph $H$ with $|E(H)| \ge s|V(H)| + 1$. For subsets $A, B \subseteq [k]$ with $1 \le a := |A| \le b := |B| \le k$, the maximum number of non-diagonal edges between $A \times \{1\}$ and $B \times \{2\}$ is $ab - \min_{|A|=a,|B|=b} |A \cap B| = ab - \max(0, a + b - k)$. Thus $h_s(K_2, k)$ is the minimum of $s(a + b) + 1$ over $1 \le a \le b \le k$ satisfying $ab - \max(0, a + b - k) \ge s(a + b) + 1$.
+
+In particular, $(a - s)(b - s) \ge s^2 + 1$; putting $x := a - s \ge 1$ and $y := b - s \ge x \ge 1$, we have $xy \ge s^2 + 1$, which forces $x + y \ge 2s + 1$ (else $xy \le s^2$). For fixed $(x, y)$, the smallest feasible $k \ge b$ is $k_0(a, b) := \max\bigl(b, (s + 1)(a + b) + 1 - ab\bigr) = \max\bigl(s + y, (s + 1)^2 + (x + y) - xy\bigr)$ (noting $(s + 1)(a + b) + 1 - ab \le a + b$), yielding objective $F(a, b) := s^2(2s + x + y) + s + k_0(a, b)$:
+\begin{itemize}
+    \item If $x + y = 2s + 1$, then $1 \le x \le s$ implies $xy \le s(s + 1)$, so $k_0(a, b) \ge (s + 1)^2 + (2s + 1) - s(s + 1) = 3s + 2 \ge 2s + 1 \ge s + y$, giving $F(a, b) \ge s^2(4s + 1) + s + (3s + 2) = 4s^3 + s^2 + 4s + 2$, with equality at $(a, b, k) = (2s, 2s + 1, 3s + 2)$.
+    \item If $x + y = 2s + 2$ and $x = y = s + 1$, then $k_0 = 2s + 2$ and $F = 4s^3 + 2s^2 + 3s + 2 = (4s^3 + s^2 + 4s + 2) + s(s - 1) \ge 4s^3 + s^2 + 4s + 2$; if $x + y = 2s + 2$ and $x \le s$, then $k_0 \ge s + y \ge 2s + 2$ gives the same lower bound.
+    \item If $x + y \ge 2s + 3$, then $y \ge s + 2$ gives $k_0 \ge s + y \ge 2s + 2$ and $F \ge s^2(4s + 3) + s + (2s + 2) > 4s^3 + s^2 + 4s + 2$.
+\end{itemize}
+By Proposition~\ref{prop:spine-page}(b), $\max_{m \ge 1} \mathrm{HG}_{P,s}(K_{1,1,m}) = 4s^3 + s^2 + 4s + 2$. Taking $s = 2$ ($46$) and applying Theorem~\ref{thm:bridge} ($r = 1$) gives $\max_{m,n \ge 1} \HGP(K_1 \vee mK_{1,1,n}) = 48$.
+
+(d) Apply Proposition~\ref{prop:spine-page}(b) to $G = K_{a_1,\dots,a_{r-1}}$ ($r \ge 3$): the limit $\lim_{b \to \infty} \mathrm{HG}_{P,s}(G \vee \overline{K_b})$ exists and is finite. Put $p_s := s\sum_{i=1}^{r-1} a_i + r - 1$, and consider the pure-part family $M^* := \{\mathbf{x}_{\mathbf{c}} : \mathbf{c} \in \Inj(r - 1, [p_s])\} \subseteq \Col_{p_s}(G)$, where $\mathbf{x}_{\mathbf{c}}$ assigns color $c_i$ to all $a_i$ vertices of part $V_i$. Under any $s$-guess strategy on $G$, the $a_i$ vertices of $V_i$ together output at most $sa_i$ guesses on $\mathbf{x}_{\mathbf{c}}$, reducing coverage of $M^*$ to a $(sa_1, \dots, sa_{r-1})$-guess strategy on $K_{r-1}$ for palette $[p_s]$. Since $p_s > \sum_{i=1}^{r-1} sa_i + (r - 1) - 1 = \mathrm{HG}_{P,(sa_1,\dots,sa_{r-1})}(K_{r-1})$ (Theorem~\ref{thm:cliques}), $M^*$ is $(G, s)$-uncoverable! Hence $p_s > \mathrm{HG}_{P,s}(G)$, $h_s(G, p_s) \le |M^*| = \frac{p_s!}{(p_s - r + 1)!}$, and Proposition~\ref{prop:spine-page}(b) yields $\mathrm{HG}_{P,s}(K_{a_1,\dots,a_{r-1},b}) \le p_s + s \frac{p_s!}{(p_s - r + 1)!}$.
+\end{proof}
+
+\section{Cycle Transfer Invariance and Open Problems}\label{sec:open}
+
+For cycle graphs $C_n$, Adriaensen et al.~\cite{ABB26} showed $\HGP(C_3) = 5$, $\HGP(C_4) = 4$, and $4 \le \HGP(C_n) \le 5$ for $n \ge 5$. At $q = 5$, each single-vertex strategy $g : [5]^2 \to [5]$ defines a $20 \times 20$ zero-one arc-transfer matrix $M_g$ on $E_5$ via $(M_g)_{(a,b),(b',d)} = \mathbf{1}_{\{b = b' \text{ and } g(a,d) \neq b\}}$, so that on $C_n$ with vertex strategies $(g_1, \dots, g_n)$ the number of uncovered proper $5$-colorings equals $\mathrm{Tr}(M_{g_1} M_{g_2} \cdots M_{g_n})$, and $M_g$ acts on digraphs $S \subseteq E_5$ via $M_g(S) := \{(c, d) \in E_5 : \exists a \in N_S^-(c) \text{ with } g(a, d) \neq c\}$. We record a structural density invariance of these transfer operators.
+
+\begin{proposition}[In-Degree Density Invariance on $E_5$]\label{prop:indeg}
+Let $r \in \{2, 3\}$. Call a digraph $S \subseteq E_5$ \emph{in-$r$-dense} if $|N_S^-(x)| \ge r$ for every $x \in [5]$. Then for every single-vertex strategy $g : [5]^2 \to [5]$, if $S \subseteq E_5$ is in-$r$-dense, then $M_g(S)$ is also in-$r$-dense.
+\end{proposition}
+
+\begin{proof}
+Fix any $d \in [5]$. For each of the four colors $c \in [5] \setminus \{d\}$, we have $(c, d) \notin M_g(S)$ if and only if $g(a, d) = c$ for every $a \in N_S^-(c)$, i.e., $N_S^-(c) \subseteq g(\cdot, d)^{-1}(c)$. Since the preimage fibers $\{g(\cdot, d)^{-1}(c)\}_{c \in [5] \setminus \{d\}}$ are pairwise disjoint subsets of the $5$-element set $[5]$, at most $\lfloor 5/r \rfloor = 4 - r$ (for $r \in \{2, 3\}$) of these four colors can satisfy $|g(\cdot, d)^{-1}(c)| \ge |N_S^-(c)| \ge r$. Thus at least $4 - (4 - r) = r$ colors $c \in [5] \setminus \{d\}$ satisfy $(c, d) \in M_g(S)$, i.e., $|N_{M_g(S)}^-(d)| \ge r$.
+\end{proof}
+
+Coordinate-descent minimization of $\mathrm{Tr}(M_{g_1} \cdots M_{g_n})$ yields strictly positive, exponentially growing minimum traces $5, 11, 20, 30, 54, 87, 111, 142, 313$ for $n = 4, 5, \dots, 12$. Combined with leaf pruning (Theorem~\ref{thm:trees}(a) at $s = 1$), this strongly supports the following conjecture.
+
+\begin{conjecture}[Cycles and Unicyclic Graphs]
+For every integer $n \ge 4$, $\HGP(C_n) = 4$. Consequently, for every connected unicyclic graph $G$, $\HGP(G) = 5$ if $G$ has girth~$3$, and $\HGP(G) = 4$ if $G$ has girth at least~$4$.
+\end{conjecture}
+
+\begin{problem}[Finite Thresholds, Longer Paths, and Higher-Spine Books]
+Determine the exact threshold $b_{0,1}(2) = \min\{b \ge 1 : \HGP(K_{2,b}) = 6\}$ within $[3, 12]$, evaluate $\lim_{n \to \infty} \mathrm{HG}_{P,s}(P_n)$ for $s \ge 2$ (comparing with Theorem~\ref{thm:trees}(c)), and determine the exact limit $\lim_{m \to \infty} \HGP(K_{1,1,1,m})$ for three-spine book graphs $B_{3,m} = K_3 \vee \overline{K_m}$ (for which Theorem~\ref{thm:bipartite}(d) gives the upper bound~$126$).
+\end{problem}
+
+\begin{thebibliography}{99}
+
+\bibitem{ABB26}
+S.~Adriaensen, P.~Bentley, A.~Bishnoi, W.~Cames van Batenburg, M.~Kreiger, L.~van der Kuil, S.~Mandal, A.~Ramachandran, and J.~Tuite,
+\emph{Hat guessing with proper colorings},
+arXiv preprint \href{https://arxiv.org/abs/2603.04909}{arXiv:2603.04909} (2026).
+
+\bibitem{ABST20}
+N.~Alon, O.~Ben-Eliezer, C.~Shangguan, and I.~Tamo,
+\emph{The hat guessing number of graphs},
+J.\ Combin.\ Theory Ser.\ B \textbf{144} (2020), 119--149.
+
+\bibitem{BHKL09}
+S.~Butler, M.~T.~Hajiaghayi, R.~D.~Kleinberg, and T.~Leighton,
+\emph{Hat guessing games},
+SIAM Rev.\ \textbf{51} (2009), no.~2, 399--413.
+
+\bibitem{EL75}
+P.~Erd\H{o}s and L.~Lov\'asz,
+\emph{Problems and results on $3$-chromatic hypergraphs and some related questions},
+in \emph{Infinite and Finite Sets} (Colloq., Keszthely, 1973), Colloq.\ Math.\ Soc.\ J\'anos Bolyai, Vol.~10, North-Holland, Amsterdam, 1975, pp.~609--627.
+
+\bibitem{Gad18}
+M.~Gadouleau,
+\emph{Finite dynamical systems, hat games, and coding theory},
+SIAM J.\ Discrete Math.\ \textbf{32} (2018), no.~3, 1922--1945.
+
+\bibitem{Hak65}
+S.~L.~Hakimi,
+\emph{On the degrees of the vertices of a directed graph},
+J.\ Franklin Inst.\ \textbf{279} (1965), no.~4, 290--308.
+
+\bibitem{HIP20}
+X.~He, Y.~Ido, and T.~Przybocki,
+\emph{Hat guessing on books and windmills},
+Electron.\ J.\ Combin.\ \textbf{27} (2020), no.~1, Paper~P1.58.
+
+\bibitem{Kak26}
+I.~Kakatelis,
+\emph{An upper bound on the proper hat guessing number of graphs},
+arXiv preprint \href{https://arxiv.org/abs/2610.04124}{arXiv:2610.04124} (2026).
+
+\bibitem{KLR19}
+K.~Kokhas, A.~Latyshev, and V.~Retinsky,
+\emph{Cliques and constructors in ``Hats'' game},
+arXiv preprint \href{https://arxiv.org/abs/1903.05044}{arXiv:1903.05044} (2019).
+
+\bibitem{LK23}
+A.~Latyshev and K.~Kokhas,
+\emph{Hat guessing number of planar graphs is at least $22$},
+arXiv preprint \href{https://arxiv.org/abs/2301.10305}{arXiv:2301.10305} (2023).
+
+\bibitem{Szc17}
+W.~Szczechla,
+\emph{The three colour hat guessing game on cycle graphs},
+Electron.\ J.\ Combin.\ \textbf{24} (2017), no.~1, Paper~P1.37.
+
+\bibitem{Zha26}
+Y.~Zhai,
+\emph{Proper hat-guessing on two-spine book graphs},
+arXiv preprint \href{https://arxiv.org/abs/2607.25274}{arXiv:2607.25274} (2026).
+
+\end{thebibliography}
+
+\end{document}

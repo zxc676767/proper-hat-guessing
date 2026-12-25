@@ -1,0 +1,6 @@
+name = "ProperHatGuessing"
+version = "0.1.0"
+defaultTargets = ["ProperHatGuessing"]
+
+[[lean_lib]]
+name = "ProperHatGuessing"

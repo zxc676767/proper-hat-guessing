@@ -1,0 +1,23 @@
+# Compiled binaries & build artifacts
+*.exe
+*.o
+*.obj
+*.out
+
+# Lean 4 Lake build cache
+lean/.lake/
+
+# LaTeX auxiliary files (keep paper.tex and paper.pdf tracked)
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# OS metadata
+.DS_Store
+Thumbs.db

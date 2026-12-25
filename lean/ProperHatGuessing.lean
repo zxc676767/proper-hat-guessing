@@ -1,0 +1,7 @@
+import ProperHatGuessing.Basic
+import ProperHatGuessing.Duality
+import ProperHatGuessing.TreesAndPaths
+import ProperHatGuessing.Friendship
+import ProperHatGuessing.MultipartiteAndCycles
+import ProperHatGuessing.ExactCharacterizations
+import ProperHatGuessing.AxiomAudit
