@@ -1,5 +1,5 @@
 // Companion verification suite for:
-// "Multi-Guess Duality, Complete Friendship Phase Transitions, and Multipartite Bounds in Proper Hat Guessing"
+// "Multi-Guess Proper Hat Guessing on Trees, Paths, Complete Bipartite, and Multipartite Graphs"
 // Compile & run: g++ -O3 -std=c++20 -Wall -Wextra verify_claims.cpp -o verify_claims && ./verify_claims
 
 #include <iostream>
@@ -55,7 +55,83 @@ void verify_P3_golden_sturmian() {
             }
         }
     }
-    cout << "[PASS] Theorem 1.3(c): Exact Sturmian golden-ratio strategy on P_3 verified for all s=1..25 ("
+    cout << "[PASS] Theorem 1.2(a): Exact Sturmian golden-ratio strategy on P_3 verified for all s=1..25 ("
+         << total_checked << " proper colorings)." << endl;
+}
+
+// 1b. Exhaustive verification of Theorem 1.2(b): Exact Sturmian Strategy on P_4
+//     HG_{P,s}(P_4) = 3s + 1 across ALL s = 1..12 (exhaustive over all q(q-1)^3 proper colorings)
+void verify_P4_sturmian_3s_plus_1() {
+    for (int s = 1; s <= 1000; ++s) {
+        int q1 = 3 * s + 1, k1 = q1 - 1 - s;
+        assert(q1 - 1 <= 2 * ((q1 * s) / k1));
+        int q2 = 3 * s + 2, k2 = q2 - 1 - s;
+        assert(q2 - 1 > 2 * ((q2 * s) / k2)); // q = 3s + 2 strictly violates the upper bound!
+    }
+    long long total_checked = 0;
+    for (int s = 1; s <= 12; ++s) {
+        int q = 3 * s + 1;
+        int k = 2 * s;
+        int m = q / 2;
+        vector<int> x_ind(q, 0);
+        int u_sz = 0;
+        for (int i = 0; i < q; ++i) {
+            x_ind[i] = ((i + 1) * k) / q - (i * k) / q;
+            u_sz += x_ind[i];
+        }
+        assert(x_ind[0] == 0 && u_sz == k);
+
+        vector<vector<bool>> G0(q, vector<bool>(q, false)), G3(q, vector<bool>(q, false));
+        for (int c = 0; c < q; ++c) {
+            int cnt0 = 0, cnt3 = 0;
+            for (int d = 1; d < q; ++d) {
+                if (!x_ind[d]) {
+                    G0[c][(c + d) % q] = true; cnt0++;
+                    G3[c][(c + d) % q] = true; cnt3++;
+                }
+            }
+            assert(cnt0 == s && cnt3 == s);
+        }
+
+        vector<vector<vector<bool>>> G1(q, vector<vector<bool>>(q, vector<bool>(q, false)));
+        vector<vector<vector<bool>>> G2(q, vector<vector<bool>>(q, vector<bool>(q, false)));
+        for (int c0 = 0; c0 < q; ++c0) {
+            for (int c2 = 0; c2 < q; ++c2) {
+                int cnt1 = 0;
+                for (int c1 = 0; c1 < q; ++c1) {
+                    int diff = (c2 - c1 + q) % q;
+                    if (1 <= diff && diff <= m && x_ind[(c0 - c1 + q) % q]) {
+                        G1[c0][c2][c1] = true;
+                        cnt1++;
+                    }
+                }
+                assert(cnt1 <= s);
+            }
+        }
+        for (int c1 = 0; c1 < q; ++c1) {
+            for (int c3 = 0; c3 < q; ++c3) {
+                int cnt2 = 0;
+                for (int c2 = 0; c2 < q; ++c2) {
+                    int diff = (c2 - c1 + q) % q;
+                    if (m + 1 <= diff && diff <= q - 1 && x_ind[(c3 - c2 + q) % q]) {
+                        G2[c1][c3][c2] = true;
+                        cnt2++;
+                    }
+                }
+                assert(cnt2 <= s);
+            }
+        }
+
+        for (int c0 = 0; c0 < q; ++c0)
+            for (int c1 = 0; c1 < q; ++c1) if (c1 != c0)
+                for (int c2 = 0; c2 < q; ++c2) if (c2 != c1)
+                    for (int c3 = 0; c3 < q; ++c3) if (c3 != c2) {
+                        total_checked++;
+                        bool win = G0[c1][c0] || G1[c0][c2][c1] || G2[c1][c3][c2] || G3[c2][c3];
+                        assert(win);
+                    }
+    }
+    cout << "[PASS] Theorem 1.2(b): Exact Sturmian strategy HG_{P,s}(P_4) = 3s + 1 verified for all s=1..12 ("
          << total_checked << " proper colorings)." << endl;
 }
 
@@ -325,6 +401,7 @@ void verify_K2b_and_books() {
 
 int main() {
     verify_P3_golden_sturmian();
+    verify_P4_sturmian_3s_plus_1();
     verify_F2_q6();
     verify_F3_q7();
     verify_block_lemma();

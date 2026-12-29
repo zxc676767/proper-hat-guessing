@@ -4,4 +4,5 @@ import ProperHatGuessing.TreesAndPaths
 import ProperHatGuessing.Friendship
 import ProperHatGuessing.MultipartiteAndCycles
 import ProperHatGuessing.ExactCharacterizations
+import ProperHatGuessing.PathSpectrum
 import ProperHatGuessing.AxiomAudit
